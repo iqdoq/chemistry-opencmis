@@ -1,0 +1,13 @@
+{
+  "name": "opencmis-commit-policy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@commitlint/lint": "21.3.0"
+  }
+}
