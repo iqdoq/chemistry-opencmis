@@ -7,3 +7,15 @@ Use English in public work. Link each commit to its public issue with `Refs #N`.
 Use OpenSpec for behavior and workflow changes. Run `openspec validate --all --strict` and update the change checklist with verified results. Generate local assistant skills with `openspec init --tools codex` if needed.
 
 Keep production code compatible with Java 17. Test on 17 and 21. Keep PR jobs read-only and pin third-party actions to full commit hashes. Never publish from a pull request.
+
+## Commit policy
+
+Use English Conventional Commits for commits and PR titles. Choose `fix`, `feat`, `security`, `deps`, `refactor`, `test`, `docs`, `ci`, `build` or `chore`. A lowercase scope is optional. For example:
+
+```text
+fix(xml): preserve Unicode characters in faults
+
+Refs #5
+```
+
+For breaking changes pair a header such as `feat(api)!: remove the legacy adapter` with a `BREAKING CHANGE: use the replacement adapter` footer. Keep `Refs #N` on its own footer line in each commit. Include `Fixes #N` in the resolving PR. Check the final merge or squash message against CONTRIBUTING.md. Do not rewrite published history or infer release authorization from a commit type.
