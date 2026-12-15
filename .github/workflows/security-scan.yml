@@ -1,0 +1,76 @@
+name: Maven dependency security
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '37 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Test inventory validation and policy
+        run: python3 -m unittest discover -s .github/security
+      - name: Install verified Grype release
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz -o grype.tar.gz
+          echo 'f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538  grype.tar.gz' | sha256sum -c -
+          mkdir scanner
+          tar -xzf grype.tar.gz -C scanner grype
+          echo "$RUNNER_TEMP/scanner" >> "$GITHUB_PATH"
+      - name: Resolve all Maven modules including test dependencies
+        run: |
+          mvn -B -ntp -DskipTests -DincludeTestScope=true -DoutputFormat=json \
+            -DoutputName=security-bom package org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeAggregateBom
+      - name: Block high and critical vulnerabilities
+        env:
+          GRYPE_CHECK_FOR_APP_UPDATE: 'false'
+        run: bash .github/security/scan.sh
+      - name: Report pull request findings
+        if: always() && github.event_name == 'pull_request' && hashFiles('target/security.sarif') != ''
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          sarif_file: target/security.sarif
+          category: maven-dependencies
+      - name: Pass report to publisher
+        if: always() && github.event_name != 'pull_request' && hashFiles('target/security.sarif') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maven-sarif
+          path: target/security.sarif
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish Maven findings
+    needs: scan
+    if: always() && !cancelled() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: maven-sarif
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          sarif_file: security.sarif
+          category: maven-dependencies
