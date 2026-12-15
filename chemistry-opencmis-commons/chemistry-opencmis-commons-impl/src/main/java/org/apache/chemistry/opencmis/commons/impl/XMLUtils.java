@@ -432,8 +432,9 @@ public final class XMLUtils {
     // ---- Misc ---
     // --------------------------
 
-    private static Pattern CLEAN_PATTERN = Pattern
-            .compile("[^\\\\x09\\\\x0A\\\\x0D\\\\x20-\\\\xD7FF\\\\xE000-\\\\xFFFD\\\\x10000-\\\\x10‌​FFFF]");
+    // XML 1.0 Char production, expressed as Unicode code points.
+    private static final Pattern CLEAN_PATTERN = Pattern
+            .compile("[^\\x09\\x0A\\x0D\\x20-\\x{D7FF}\\x{E000}-\\x{FFFD}\\x{10000}-\\x{10FFFF}]");
 
     public static String cleanXmlString(String s) {
         return CLEAN_PATTERN.matcher(s).replaceAll(" ");
