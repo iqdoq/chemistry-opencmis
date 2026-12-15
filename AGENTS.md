@@ -1,5 +1,7 @@
 # Maintaining this fork
 
+IQDoQ maintains this fork of [Apache Chemistry OpenCMIS](https://chemistry.apache.org/java/opencmis.html) via [kgs-software/chemistry-opencmis](https://github.com/kgs-software/chemistry-opencmis). Releases are published by IQDoQ independently of the Apache Software Foundation.
+
 Read CONTRIBUTING.md and SECURITY.md before editing. Keep local account and environment instructions in ignored AGENTS.override.md files. Never commit credentials or local configuration.
 
 Use English in public work. Link each commit to its public issue with `Refs #N`. Include `Fixes #N` in the pull request that resolves it. Preserve references in squash commits. Review the entire outgoing range, author metadata, logs, generated POMs and release assets for private information before publishing.

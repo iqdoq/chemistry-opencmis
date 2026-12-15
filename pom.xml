@@ -41,7 +41,7 @@
         <url>https://iqdoq.com/</url>
     </organization>
 
-    <!--<url>https://iqdoq.com</url>-->
+    <url>https://github.com/iqdoq/chemistry-opencmis</url>
 
     <!--<ciManagement>
         <system>GitHub Workflows</system>
@@ -49,7 +49,8 @@
     </ciManagement>-->
     <inceptionYear>2009</inceptionYear>
     <description>
-        Chemistry OpenCMIS is an open source implementation of the OASIS CMIS specification.
+        IQDoQ maintains this fork of Apache Chemistry OpenCMIS via kgs-software/chemistry-opencmis.
+        It implements OASIS CMIS and is released independently of the Apache Software Foundation.
     </description>
 
     <licenses>
