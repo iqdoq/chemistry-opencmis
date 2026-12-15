@@ -1,5 +1,7 @@
 # Contributing
 
+IQDoQ maintains this fork of [Apache Chemistry OpenCMIS](https://chemistry.apache.org/java/opencmis.html) via [kgs-software/chemistry-opencmis](https://github.com/kgs-software/chemistry-opencmis). Releases are published by IQDoQ independently of the Apache Software Foundation.
+
 Start with a public issue containing a minimal synthetic example and expected behavior. Use the private channel in SECURITY.md for vulnerabilities. Write in English and omit internal identifiers, customer data, local paths and personal details.
 
 1. Compare the fork with [upstream](https://github.com/kgs-software/chemistry-opencmis). Review incoming changes for API, dependency and packaging compatibility before proposing a merge.
@@ -76,9 +78,9 @@ Only the exact historical commits listed in check.js predate enforcement. Verifi
 ## Creating a release
 
 1. Compare the proposed changes with upstream and the previous release. Choose a version manually. Use a patch for compatible fixes, a minor version for compatible features and a major version for incompatible API changes. Commit types do not change Maven versions, create tags or trigger publication.
-2. Update `global.version` in the root POM and write English release notes in `releases/vVERSION.md`. Review the changes through a PR. Wait for all required checks and the main builds on Java 17 and 21. Record approval for the exact main commit and version.
+2. Update `global.version` in the root POM and write optional English highlights in `releases/vVERSION.md`. Review the changes through a PR. Wait for all required checks and the main builds on Java 17 and 21. Record approval for the exact main commit and version.
 3. Create a lightweight tag such as `v1.2.4` at that SHA. In GitHub Actions, run **Release** from that tag and supply the full approved SHA. Confirm the run uses the intended source.
-4. Download the candidate before approving the protected release environment. Inspect the logs, notes, Maven coordinates, POMs, source and Javadoc archives, CycloneDX inventory and SHA-256 manifest. Reject a mismatched or incomplete candidate.
-5. Approval permits the workflow to attest the ZIP, attach the assets to a draft and publish the immutable release. Verify the published ZIP against the approved workflow, tag and SHA before importing. If a correction is needed, prepare a new version.
+4. Download the candidate before approving the protected release environment. Inspect the logs, categorized notes, Maven coordinates, POMs, source and Javadoc archives, CycloneDX SBOM and VEX, and SHA-256 manifests. Check the notes against the commit range and review every vulnerability assessment. Reject a mismatched or incomplete candidate.
+5. Approval permits the workflow to attest the ZIP, SBOM, VEX and notes, attach the assets to a draft and publish the immutable release. Verify the published ZIP against the approved workflow, tag and SHA before importing. If a correction is needed, prepare a new version.
 
 See [the release runbook](RELEASING.md) for staging and verification commands.

@@ -22,11 +22,21 @@ jobs:
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test -s "releases/$GITHUB_REF_NAME.md"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
+      - name: Verify release tooling
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir tools
+          curl -fsSL --retry 3 https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz -o grype.tar.gz
+          echo 'f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538  grype.tar.gz' | sha256sum -c -
+          tar -xzf grype.tar.gz -C tools grype
+          curl -fsSL --retry 3 https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64 -o tools/cyclonedx
+          echo 'bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746  tools/cyclonedx' | sha256sum -c -
+          chmod +x tools/cyclonedx
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
       - name: Verify and stage locally
         run: |
           mvn -B -ntp -Djavadoc.checks=reference,syntax \
@@ -36,7 +46,17 @@ jobs:
             org.apache.maven.plugins:maven-deploy-plugin:3.1.4:deploy
           python3 .github/scripts/bundle.py "$GITHUB_REF_NAME"
           python3 .github/scripts/test_bundle.py "$GITHUB_REF_NAME"
-          cp "releases/$GITHUB_REF_NAME.md" out/notes.md
+      - name: Generate and verify release evidence
+        env:
+          GRYPE_CHECK_FOR_APP_UPDATE: 'false'
+        run: |
+          python3 -B -m unittest discover -s .github/scripts -p test_evidence.py
+          python3 -B .github/scripts/evidence.py "$GITHUB_REF_NAME"
+          python3 -B .github/scripts/release_notes.py "$GITHUB_REF_NAME"
+          for file in out/*.cdx.json; do
+            cyclonedx validate --input-file "$file" --input-version v1_6 --fail-on-errors
+          done
+          (cd out && sha256sum opencmis-*.cdx.json notes.md > evidence.sha256)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: candidate
@@ -62,14 +82,19 @@ jobs:
           test "$(gh api "repos/$GITHUB_REPOSITORY/immutable-releases" --jq .enabled)" = true
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" --jq .object.sha)" = "$GITHUB_SHA"
           sha256sum -c opencmis-*.zip.sha256
+          sha256sum -c evidence.sha256
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: 'opencmis-*.zip'
+          subject-path: |
+            opencmis-*.zip
+            opencmis-*.sbom.cdx.json
+            opencmis-*.vex.cdx.json
+            notes.md
       - name: Attach assets before publishing
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" \
-            --notes-file notes.md opencmis-*.zip opencmis-*.zip.sha256 coordinates.txt
+            --notes-file notes.md opencmis-*.zip opencmis-*.zip.sha256 coordinates.txt opencmis-*.cdx.json evidence.sha256 notes.md
           gh release edit "$GITHUB_REF_NAME" --draft=false
