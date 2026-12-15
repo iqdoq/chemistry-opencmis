@@ -35,13 +35,26 @@ for module in [Path(".")] + [Path(m.text) for m in ET.parse("pom.xml").findall("
         if not path.is_file() or not path.stat().st_size:
             raise SystemExit(f"Missing artifact {path}")
     for path in directory.iterdir():
-        if path.suffix in {".jar", ".war", ".pom", ".zip", ".gz", ".xml", ".json"}:
-            files[path.relative_to("stage").as_posix()] = path
-            classifier = path.name[len(base.name):].split(".")[0].lstrip("-")
-            coordinates.append(":".join(filter(None, ["com.iqdoq", artifact, path.suffix[1:], classifier, version])))
+        if path.suffix in {".md5", ".sha1", ".sha256", ".sha512"}:
+            continue
+        if not path.name.startswith(base.name):
+            raise SystemExit(f"Unexpected staged file {path}")
+        suffix = path.name[len(base.name):]
+        classifier, separator, extension = suffix.partition(".")
+        if not separator or not extension or (classifier and not classifier.startswith("-")):
+            raise SystemExit(f"Invalid staged filename {path}")
+        files[path.relative_to("stage").as_posix()] = path
+        parts = ["com.iqdoq", artifact, extension, classifier.removeprefix("-"), version]
+        coordinates.append(":".join(filter(None, parts)))
 
+if len(set(coordinates)) != len(coordinates):
+    raise SystemExit("Duplicate Maven coordinates")
 parent = "org/apache/apache/29/apache-29.pom"
 files[parent] = Path.home() / ".m2/repository" / parent
+# Verify the external parent against Maven Central independently of the local cache.
+expected = "3e49037174820bbd0df63420a977255886398954c2a06291fa61f727ac35b377"
+if hashlib.sha256(files[parent].read_bytes()).hexdigest() != expected:
+    raise SystemExit("Apache parent checksum mismatch")
 coordinates.append("org.apache:apache:pom:29")
 inventory = Path("target/bom.json")
 if not json.loads(inventory.read_text())["components"]:
