@@ -1,0 +1,4 @@
+schema: spec-driven
+context: |
+  Write public artifacts in English. Use synthetic examples.
+  Account for the Java 17 and 21 Maven reactor and downstream consumers.

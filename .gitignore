@@ -9,3 +9,6 @@ target/
 **/*.swo
 .scannerwork/
 AGENTS.override.md
+
+/.agents/skills/openspec-*/
+/.agents/skills/.openspec-target

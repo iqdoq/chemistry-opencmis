@@ -1,7 +1,6 @@
-<!--
-[![GitHub CI](https://github.com/iqdoq/chemistry-opencmis/actions/workflows/maven.yml/badge.svg)]([https://github.com/rife2/tests-badge/actions/workflows/bld.yml](https://github.com/iqdoq/chemistry-opencmis/actions/workflows/maven.yml))
- -->
-# Apache Chemistry OpenCMIS
+# OpenCMIS maintenance fork
+
+This fork publishes Maven artifacts under `com.iqdoq`. See [contributing](CONTRIBUTING.md), [security](SECURITY.md) and [upstream](https://github.com/kgs-software/chemistry-opencmis).
 
 OpenCMIS is a collection of Java libraries, frameworks and tools around
 the CMIS (Content Management Interoperability Services) specification.
@@ -13,10 +12,8 @@ OpenCMIS supports the specification versions
 
 ## Building OpenCMIS
 
-You can build OpenCMIS like this:
+Use Maven 3.9 and JDK 17 or 21. Run the full reactor from the repository root.
 
 ```sh
-    mvn clean install
+mvn -B clean verify
 ```
-
-You need Maven 3.5 (or higher) with Java 17 (or higher) for the build.
