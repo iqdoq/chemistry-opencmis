@@ -8,6 +8,10 @@ Use OpenSpec for behavior and workflow changes. Run `openspec validate --all --s
 
 Keep production code compatible with Java 17. Test on 17 and 21. Keep PR jobs read-only and pin third-party actions to full commit hashes. Never publish from a pull request.
 
+## AI assistance
+
+Follow [AI-assisted contributions](CONTRIBUTING.md#ai-assisted-contributions). Disclose the tool in issues and review comments, and name the tool, model and scope in the PR. Add one `Assisted-by: <tool>` trailer per tool to each affected commit, including merge and squash messages. Never claim human review on someone else's behalf.
+
 ## Commit policy
 
 Use English Conventional Commits for commits and PR titles. Choose `fix`, `feat`, `security`, `deps`, `refactor`, `test`, `docs`, `ci`, `build` or `chore`. A lowercase scope is optional. For example:
