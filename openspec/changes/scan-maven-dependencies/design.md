@@ -9,3 +9,9 @@ Generate one CycloneDX aggregate after package with test scope enabled. Check mo
 ## Rollout
 
 Inspect the existing inventory first. Resolve high and critical findings without blanket exemptions. Compare the open branch inventories, including dependency bot changes. Require the stable check only after successful trials. Run weekly to detect new advisories. A failing scheduled scan needs maintainer triage even without an open PR.
+
+## Verification
+
+The original inventory triggered the high severity gate and still produced SARIF. The updated reactor passed with the same database. The dependency bot change was tested locally both on its original base and with the updates. Its findings matched the corresponding reactor in both cases. Refresh the bot branch after the workflow reaches main.
+
+GitHub accepted read-only PR uploads for the governance, release and SOAP branches. The repository ruleset requires Security Scan. Push and scheduled publication start when this workflow reaches main.
