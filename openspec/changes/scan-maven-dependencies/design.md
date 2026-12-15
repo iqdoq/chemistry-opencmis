@@ -15,3 +15,7 @@ Inspect the existing inventory first. Resolve high and critical findings without
 The original inventory triggered the high severity gate and still produced SARIF. The updated reactor passed with the same database. The dependency bot change was tested locally both on its original base and with the updates. Its findings matched the corresponding reactor in both cases. Refresh the bot branch after the workflow reaches main.
 
 GitHub accepted read-only PR uploads for the governance, release and SOAP branches. The repository ruleset requires Security Scan. Push and scheduled publication start when this workflow reaches main.
+
+## Follow-up dependency review
+
+Remove the redundant Commons Lang 2 dependency from the bridge. Upgrade Commons Text and OkHttp so Maven resolves maintained Commons Lang 3 and Okio versions. Align Log4j across the reactor. The follow-up scan covered 140 components and returned no findings with the same database. Keep the high severity gate unchanged.
