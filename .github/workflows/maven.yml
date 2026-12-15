@@ -1,31 +1,47 @@
 name: CI
-
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  Build:
+  verify:
+    name: Maven JDK ${{ matrix.java }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [17, 21]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Verify all modules and measure coverage
+        run: |
+          mvn -B -ntp clean org.jacoco:jacoco-maven-plugin:0.8.15:prepare-agent \
+            install org.jacoco:jacoco-maven-plugin:0.8.15:report
+          test -s chemistry-opencmis-commons/chemistry-opencmis-commons-impl/target/site/jacoco/jacoco.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.java }}
+          path: '**/target/site/jacoco/'
+          if-no-files-found: error
+          retention-days: 7
+  dependencies:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
-    - name: Set up JDK 17
-      uses: actions/setup-java@v3
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: maven
-    - name: Build
-      run: mvn --batch-mode -DskipTests package
-    - name: Test
-      run: mvn --batch-mode -Dmaven.test.failure.ignore=true test
-    - name: Report
-      uses: dorny/test-reporter@v1
-      if: always()
-      with:
-        name: Chemistry Server Tests
-        path: chemistry-opencmis-server/*/target/surefire-reports/*.xml
-        reporter: java-junit
-        fail-on-error: true
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: critical

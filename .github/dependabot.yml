@@ -1,0 +1,35 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    commit-message:
+      prefix: "deps"
+    schedule:
+      interval: weekly
+    groups:
+      java:
+        patterns: ['*']
+      java-security:
+        applies-to: security-updates
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    commit-message:
+      prefix: "deps"
+    schedule:
+      interval: weekly
+    groups:
+      workflows:
+        patterns: ['*']
+      workflow-security:
+        applies-to: security-updates
+        patterns: ['*']
+  - package-ecosystem: npm
+    directory: /.github/commitlint
+    commit-message:
+      prefix: "deps"
+    schedule:
+      interval: weekly
+    groups:
+      commitlint:
+        patterns: ['*']

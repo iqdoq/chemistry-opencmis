@@ -220,7 +220,7 @@
 			<xs:choice minOccurs="0" maxOccurs="unbounded">
 				<xs:annotation>
 					<xs:appinfo>
-						<jaxb:property name="property"/>
+						<jaxb:property name="propertyBooleanOrPropertyIdOrPropertyInteger"/>
 					</xs:appinfo>
 				</xs:annotation>
 				<xs:element name="propertyBoolean" type="cmis:cmisPropertyBoolean" nillable="true"/>
@@ -695,7 +695,7 @@
 			<xs:choice minOccurs="0" maxOccurs="unbounded">
 				<xs:annotation>
 					<xs:appinfo>
-						<jaxb:property name="propertyDefinition"/>
+						<jaxb:property name="propertyBooleanDefinitionOrPropertyDateTimeDefinitionOrPropertyDecimalDefinition"/>
 					</xs:appinfo>
 				</xs:annotation>
 				<xs:element name="propertyBooleanDefinition" type="cmis:cmisPropertyBooleanDefinitionType"/>

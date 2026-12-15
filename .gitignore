@@ -8,3 +8,8 @@ target/
 **/.flattened-pom.xml
 **/*.swo
 .scannerwork/
+AGENTS.override.md
+
+/.agents/skills/openspec-*/
+/.agents/skills/.openspec-target
+/.github/commitlint/node_modules/
