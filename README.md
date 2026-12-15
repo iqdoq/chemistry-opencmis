@@ -15,5 +15,5 @@ OpenCMIS supports the specification versions
 Use Maven 3.9 and JDK 17 or 21. Run the full reactor from the repository root.
 
 ```sh
-mvn -B clean verify
+mvn -B clean install
 ```

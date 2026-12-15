@@ -29,7 +29,7 @@ jobs:
       - name: Verify all modules and measure coverage
         run: |
           mvn -B -ntp clean org.jacoco:jacoco-maven-plugin:0.8.15:prepare-agent \
-            verify org.jacoco:jacoco-maven-plugin:0.8.15:report
+            install org.jacoco:jacoco-maven-plugin:0.8.15:report
           test -s chemistry-opencmis-commons/chemistry-opencmis-commons-impl/target/site/jacoco/jacoco.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
