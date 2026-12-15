@@ -41,7 +41,7 @@
         <url>https://iqdoq.com/</url>
     </organization>
 
-    <!--<url>https://iqdoq.com</url>-->
+    <url>https://github.com/iqdoq/chemistry-opencmis</url>
 
     <!--<ciManagement>
         <system>GitHub Workflows</system>
@@ -49,7 +49,8 @@
     </ciManagement>-->
     <inceptionYear>2009</inceptionYear>
     <description>
-        Chemistry OpenCMIS is an open source implementation of the OASIS CMIS specification.
+        IQDoQ maintains this fork of Apache Chemistry OpenCMIS via kgs-software/chemistry-opencmis.
+        It implements OASIS CMIS and is released independently of the Apache Software Foundation.
     </description>
 
     <licenses>
@@ -106,7 +107,7 @@
     </modules>
 
     <properties>
-    	<global.version>1.2.3</global.version>
+        <global.version>1.2.4</global.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compile.source>17</maven.compile.source>
         <maven.compile.target>17</maven.compile.target>
@@ -119,6 +120,7 @@
         <junit.version>4.13.2</junit.version>
         <surefire.version>3.1.2</surefire.version>
         <failsafe.version>2.22.2</failsafe.version>
+        <javadoc.checks>accessibility,html,reference,syntax</javadoc.checks>
         <jacoco.version>0.8.15</jacoco.version>
         <slf4j.version>1.7.36</slf4j.version>
         <log4j.version>2.25.6</log4j.version>
@@ -441,7 +443,7 @@
                     <locale>en</locale>
                     <encoding>utf-8</encoding>
                     <source>17</source>
-                    <doclint>accessibility,html,reference,syntax</doclint>
+                    <doclint>${javadoc.checks}</doclint>
                 </configuration>
             </plugin>
             <plugin>
@@ -612,7 +614,7 @@
                     <locale>en</locale>
                     <encoding>utf-8</encoding>
                     <source>17</source>
-                    <doclint>accessibility,html,reference,syntax</doclint>
+                    <doclint>${javadoc.checks}</doclint>
                     <additionalOptions>
                         <additionalOption>--add-stylesheet ${parentBasedir}/src/main/javadoc/chemistry-javadoc.css
                         </additionalOption>

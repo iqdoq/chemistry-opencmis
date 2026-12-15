@@ -1,6 +1,8 @@
 # OpenCMIS maintenance fork
 
-This fork publishes Maven artifacts under `com.iqdoq`. See [contributing](CONTRIBUTING.md), [security](SECURITY.md) and [upstream](https://github.com/kgs-software/chemistry-opencmis).
+IQDoQ maintains this fork of [Apache Chemistry OpenCMIS](https://chemistry.apache.org/java/opencmis.html) via [kgs-software/chemistry-opencmis](https://github.com/kgs-software/chemistry-opencmis). Releases are published by IQDoQ independently of the Apache Software Foundation.
+
+This fork publishes Maven artifacts under `com.iqdoq`. See [contributing](CONTRIBUTING.md), [security](SECURITY.md) and [releases](RELEASING.md).
 
 OpenCMIS is a collection of Java libraries, frameworks and tools around
 the CMIS (Content Management Interoperability Services) specification.
