@@ -36,7 +36,7 @@
 
     <properties>
         <parentBasedir>../../</parentBasedir>
-        <tomcat.version>10.1.12</tomcat.version>
+        <tomcat.version>10.1.63</tomcat.version>
         <overlay.groupId/>
         <overlay.artifactId/>
         <factory.class/>
