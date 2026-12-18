@@ -99,7 +99,7 @@ public class MultiFilingService {
 
             response.setStatus(HttpServletResponse.SC_CREATED);
             response.setContentType(Constants.MEDIATYPE_ENTRY);
-            response.setHeader("Location", compileUrl(baseUrl, RESOURCE_ENTRY, object.getId()));
+            response.setHeader("Location", resourceLocation(request, compileUrl(baseUrl, RESOURCE_ENTRY, object.getId())));
 
             // write XML
             AtomEntry entry = new AtomEntry();
@@ -142,7 +142,7 @@ public class MultiFilingService {
 
             response.setStatus(HttpServletResponse.SC_CREATED);
             response.setContentType(Constants.MEDIATYPE_ENTRY);
-            response.setHeader("Location", compileUrl(baseUrl, RESOURCE_ENTRY, newObjectId));
+            response.setHeader("Location", resourceLocation(request, compileUrl(baseUrl, RESOURCE_ENTRY, newObjectId)));
 
             // write XML
             AtomEntry entry = new AtomEntry();

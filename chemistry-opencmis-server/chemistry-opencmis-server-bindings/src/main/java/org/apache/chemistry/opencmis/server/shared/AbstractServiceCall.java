@@ -20,6 +20,7 @@ package org.apache.chemistry.opencmis.server.shared;
 
 import java.io.IOException;
 import java.math.BigInteger;
+import java.net.URI;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.Locale;
@@ -43,6 +44,36 @@ import org.apache.chemistry.opencmis.commons.server.ProgressControlCmisService;
 import org.apache.chemistry.opencmis.commons.server.ProgressControlCmisService.Progress;
 
 public abstract class AbstractServiceCall implements ServiceCall {
+
+    /** Use only a server-configured authority. Never derive it from request headers. */
+    protected static String resourceLocation(HttpServletRequest request, String url) {
+        String local = localLocation(url);
+        Object base = request.getAttribute(Dispatcher.BASE_URL_ATTRIBUTE);
+        if (!(base instanceof String)) {
+            return local;
+        }
+        URI configured = URI.create(((String) base).replace("{repositoryId}", "repository"));
+        URI target = URI.create(url);
+        if (configured.getHost() == null || configured.getRawUserInfo() != null
+                || !("https".equalsIgnoreCase(configured.getScheme()) || "http".equalsIgnoreCase(configured.getScheme()))
+                || !configured.getScheme().equalsIgnoreCase(target.getScheme())
+                || !configured.getRawAuthority().equalsIgnoreCase(target.getRawAuthority())) {
+            return local;
+        }
+        return configured.getScheme() + "://" + configured.getRawAuthority() + local;
+    }
+
+    /** Keep the encoded resource identifier, never the request-derived authority. */
+    protected static String localLocation(String url) {
+        URI uri = URI.create(url);
+        String path = uri.getRawPath();
+        if (path == null || !path.startsWith("/") || path.startsWith("//") || uri.getRawFragment() != null) {
+            throw new IllegalArgumentException("Expected a local resource path");
+        }
+        // Supply the root separator ourselves and preserve the encoded resource and query.
+        String query = uri.getRawQuery();
+        return "/" + path.substring(1) + (query == null ? "" : "?" + query);
+    }
 
     /**
      * Extracts a string parameter.

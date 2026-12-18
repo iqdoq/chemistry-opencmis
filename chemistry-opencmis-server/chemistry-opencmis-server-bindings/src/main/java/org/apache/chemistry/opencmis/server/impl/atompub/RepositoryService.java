@@ -515,7 +515,7 @@ public class RepositoryService {
 
             response.setStatus(HttpServletResponse.SC_CREATED);
             response.setContentType(Constants.MEDIATYPE_ENTRY);
-            response.setHeader("Location", compileUrl(baseUrl, RESOURCE_TYPE, newType.getId()));
+            response.setHeader("Location", resourceLocation(request, compileUrl(baseUrl, RESOURCE_TYPE, newType.getId())));
 
             // write XML
             AtomEntry entry = new AtomEntry();
@@ -566,7 +566,7 @@ public class RepositoryService {
 
             response.setStatus(HttpServletResponse.SC_OK);
             response.setContentType(Constants.MEDIATYPE_ENTRY);
-            response.setHeader("Location", compileUrl(baseUrl, RESOURCE_TYPE, newType.getId()));
+            response.setHeader("Location", resourceLocation(request, compileUrl(baseUrl, RESOURCE_TYPE, newType.getId())));
 
             // write XML
             AtomEntry entry = new AtomEntry();

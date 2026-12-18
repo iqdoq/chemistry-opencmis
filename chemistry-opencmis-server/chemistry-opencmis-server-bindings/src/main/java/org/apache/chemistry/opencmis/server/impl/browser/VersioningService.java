@@ -91,7 +91,7 @@ public class VersioningService {
 
             // set headers
             setStatus(request, response, HttpServletResponse.SC_CREATED);
-            response.setHeader("Location", compileObjectLocationUrl(request, repositoryId, object.getId()));
+            response.setHeader("Location", resourceLocation(request, compileObjectLocationUrl(request, repositoryId, object.getId())));
 
             setCookie(request, response, repositoryId, token,
                     createCookieValue(HttpServletResponse.SC_CREATED, object.getId(), null, null));
@@ -185,7 +185,7 @@ public class VersioningService {
 
             // set headers
             setStatus(request, response, HttpServletResponse.SC_CREATED);
-            response.setHeader("Location", compileObjectLocationUrl(request, repositoryId, object.getId()));
+            response.setHeader("Location", resourceLocation(request, compileObjectLocationUrl(request, repositoryId, object.getId())));
 
             setCookie(request, response, repositoryId, token,
                     createCookieValue(HttpServletResponse.SC_CREATED, object.getId(), null, null));

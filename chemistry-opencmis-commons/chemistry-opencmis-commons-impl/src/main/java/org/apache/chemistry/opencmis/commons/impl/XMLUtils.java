@@ -79,7 +79,11 @@ public final class XMLUtils {
         }
 
         factory.setProperty(XMLInputFactory.IS_COALESCING, Boolean.FALSE);
-        factory.setProperty(XMLInputFactory.SUPPORT_DTD, Boolean.FALSE);
+        factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
+        factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
+        factory.setXMLResolver((publicId, systemId, baseUri, namespace) -> {
+            throw new XMLStreamException("External XML resources are disabled");
+        });
         factory.setProperty(XMLInputFactory.IS_VALIDATING, Boolean.FALSE);
 
         XML_INPUT_FACTORY = factory;

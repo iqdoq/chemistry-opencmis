@@ -96,8 +96,8 @@ public class VersioningService {
 
             response.setStatus(HttpServletResponse.SC_CREATED);
             response.setContentType(Constants.MEDIATYPE_ENTRY);
-            response.setHeader("Content-Location", location);
-            response.setHeader("Location", location);
+            response.setHeader("Content-Location", resourceLocation(request, location));
+            response.setHeader("Location", resourceLocation(request, location));
 
             // write XML
             AtomEntry entry = new AtomEntry();
