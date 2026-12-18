@@ -19,7 +19,6 @@
 package org.apache.chemistry.opencmis.workbench.model;
 
 import java.net.Authenticator;
-import java.security.cert.X509Certificate;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -28,12 +27,6 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSession;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 
 import org.apache.chemistry.opencmis.client.SessionParameterMap;
 import org.apache.chemistry.opencmis.client.api.ObjectFactory;
@@ -230,7 +223,7 @@ public class ClientSession {
         });
 
         if (Boolean.parseBoolean(sessionParameters.get(ACCEPT_SELF_SIGNED_CERTIFICATES))) {
-            acceptSelfSignedCertificates();
+            LOG.warn("Ignoring obsolete TLS bypass setting. Configure a JVM trust store instead.");
         }
 
         maxChildren = -1;
@@ -387,39 +380,6 @@ public class ClientSession {
     private void setDefault(String prefix, Map<String, String> map, String key, String value) {
         if (!map.containsKey(prefix + key)) {
             map.put(prefix + key, value);
-        }
-    }
-
-    private void acceptSelfSignedCertificates() {
-        TrustManager[] trustAllCerts = new TrustManager[] { new X509TrustManager() {
-            @Override
-            public X509Certificate[] getAcceptedIssuers() {
-                return new X509Certificate[0];
-            }
-
-            @Override
-            public void checkClientTrusted(X509Certificate[] certs, String authType) {
-            }
-
-            @Override
-            public void checkServerTrusted(X509Certificate[] certs, String authType) {
-            }
-        } };
-
-        HostnameVerifier accepctAllHostnames = new HostnameVerifier() {
-            @Override
-            public boolean verify(String hostname, SSLSession session) {
-                return true;
-            }
-        };
-
-        try {
-            SSLContext sc = SSLContext.getInstance("TLS");
-            sc.init(null, trustAllCerts, new java.security.SecureRandom());
-            HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
-            HttpsURLConnection.setDefaultHostnameVerifier(accepctAllHostnames);
-        } catch (Exception e) {
-            LOG.error(e.getMessage(), e);
         }
     }
 }
