@@ -23,6 +23,9 @@ import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.chemistry.opencmis.commons.SessionParameter;
+import org.apache.commons.text.StringEscapeUtils;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -50,38 +53,34 @@ public class WebRunnerServlet extends HttpServlet {
 
         pw.println("<h1>OpenCMIS TCK</h1>");
 
-        pw.println("<form action=\"" + req.getRequestURI() + "\" method=\"POST\">");
+        pw.println("<form method=\"POST\">");
         pw.println("<table>");
-        pw.println("<tr><td>AtomPub URL:</td><td><input type=\"text\" name=\"org.apache.chemistry.opencmis.binding.atompub.url\" size=\"50\"></td></tr>");
         pw.println("<tr><td>Username:</td><td><input type=\"text\" name=\"org.apache.chemistry.opencmis.user\" size=\"50\"></td></tr>");
         pw.println("<tr><td>Password:</td><td><input type=\"password\" name=\"org.apache.chemistry.opencmis.password\" size=\"50\"></td></tr>");
         pw.println("<tr><td>Repository Id:</td><td><input type=\"text\" name=\"org.apache.chemistry.opencmis.session.repository.id\" size=\"50\"></td></tr>");
         pw.println("<tr><td></td><td><input type=\"submit\" value=\"Start TCK\"></td></tr>");
-        pw.println("<input type=\"hidden\" name=\"org.apache.chemistry.opencmis.binding.spi.type\" value=\"atompub\">");
         pw.println("</form>");
 
         printFooter(pw);
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        resp.setBufferSize(0);
+        String endpoint = getInitParameter(SessionParameter.ATOMPUB_URL);
+        if (endpoint == null || endpoint.isBlank()) {
+            resp.sendError(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+            return;
+        }
         resp.setContentType("text/html; charset=UTF-8");
-
         PrintWriter pw = resp.getWriter();
-
         printHeader(pw);
-
-        Map<String, String> parameters = new HashMap<String, String>();
-        Map<String, String[]> parameterMap = req.getParameterMap();
-
-        if (parameterMap != null) {
-            for (Map.Entry<String, String[]> entry : parameterMap.entrySet()) {
-                if (entry.getValue() == null || entry.getValue().length < 1) {
-                    continue;
-                }
-                parameters.put(entry.getKey(), entry.getValue()[0]);
+        Map<String, String> parameters = new HashMap<>();
+        parameters.put(SessionParameter.ATOMPUB_URL, endpoint);
+        parameters.put(SessionParameter.BINDING_TYPE, "atompub");
+        for (String key : new String[] {SessionParameter.USER, SessionParameter.PASSWORD, SessionParameter.REPOSITORY_ID}) {
+            String value = req.getParameter(key);
+            if (value != null) {
+                parameters.put(key, value);
             }
         }
 
@@ -102,13 +101,10 @@ public class WebRunnerServlet extends HttpServlet {
             pw.println("document.getElementById(\"progress\").style.display = \"none\";");
             pw.println("</script>");
 
-            (new CoreHtmlReport()).createReport(runner.getParameters(), runner.getGroups(), pw);
+            (new CoreHtmlReport(false)).createReport(runner.getParameters(), runner.getGroups(), pw);
         } catch (Exception e) {
-            pw.println("<h2>Exception</h2>");
-
-            pw.println("\n<pre>");
-            e.printStackTrace(pw);
-            pw.println("\n</pre>");
+            log("TCK execution failed", e);
+            pw.println("<h2>Test run failed</h2>");
         }
 
         printFooter(pw);
@@ -138,7 +134,7 @@ public class WebRunnerServlet extends HttpServlet {
 
         @Override
         public void startGroup(CmisTestGroup group) {
-            pw.println("<h3>" + group.getName() + " (" + group.getTests().size() + " tests)</h3>");
+            pw.println("<h3>" + StringEscapeUtils.escapeHtml4(group.getName()) + " (" + group.getTests().size() + " tests)</h3>");
             pw.flush();
         }
 
@@ -150,7 +146,7 @@ public class WebRunnerServlet extends HttpServlet {
 
         @Override
         public void startTest(CmisTest test) {
-            pw.print("&nbsp;&nbsp;&nbsp;" + test.getName() + " ... ");
+            pw.print("&nbsp;&nbsp;&nbsp;" + StringEscapeUtils.escapeHtml4(test.getName()) + " ... ");
             pw.flush();
         }
 
@@ -162,7 +158,7 @@ public class WebRunnerServlet extends HttpServlet {
 
         @Override
         public void message(String msg) {
-            pw.println(msg);
+            pw.println(StringEscapeUtils.escapeHtml4(msg));
             pw.flush();
         }
     }

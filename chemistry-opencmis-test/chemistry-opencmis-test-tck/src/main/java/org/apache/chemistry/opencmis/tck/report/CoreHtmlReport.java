@@ -19,6 +19,7 @@
 package org.apache.chemistry.opencmis.tck.report;
 
 import java.io.IOException;
+import org.apache.commons.text.StringEscapeUtils;
 import java.io.Writer;
 import java.util.Date;
 import java.util.List;
@@ -41,16 +42,21 @@ public class CoreHtmlReport extends AbstractCmisTestReport {
     private int stackTraceCounter;
     private String revision;
 
+    private final boolean diagnostics;
+
     public CoreHtmlReport() {
+        this(true);
+    }
+
+    public CoreHtmlReport(boolean diagnostics) {
+        this.diagnostics = diagnostics;
     }
 
     @Override
     public void createReport(Map<String, String> parameters, List<CmisTestGroup> groups, Writer writer)
             throws IOException {
         stackTraceCounter = 0;
-        if (parameters != null) {
-            revision = parameters.get(AbstractRunner.TCK_REVISION_PARAMETER);
-        }
+        revision = diagnostics && parameters != null ? parameters.get(AbstractRunner.TCK_REVISION_PARAMETER) : null;
 
         writer.write("<h1>OpenCMIS TCK Report</h1>\n");
         writer.write((new Date()) + "\n");
@@ -61,7 +67,7 @@ public class CoreHtmlReport extends AbstractCmisTestReport {
             writer.write("<table>\n");
             for (Map.Entry<String, String> p : (new TreeMap<String, String>(parameters)).entrySet()) {
                 String value = p.getValue();
-                if (SessionParameter.PASSWORD.endsWith(p.getKey())) {
+                if (SessionParameter.PASSWORD.equals(p.getKey()) || SessionParameter.CLIENT_CERT_PASSPHRASE.equals(p.getKey())) {
                     value = "*****";
                 }
 
@@ -146,8 +152,8 @@ public class CoreHtmlReport extends AbstractCmisTestReport {
         String stackTraceId = "tckTrace" + stackTraceCounter;
         String exceptionId = "tckException" + stackTraceCounter;
 
-        boolean hasStackTrace = result.getStackTrace() != null && result.getStackTrace().length > 0;
-        boolean hasException = result.getStatus() == CmisTestResultStatus.UNEXPECTED_EXCEPTION
+        boolean hasStackTrace = diagnostics && result.getStackTrace() != null && result.getStackTrace().length > 0;
+        boolean hasException = diagnostics && result.getStatus() == CmisTestResultStatus.UNEXPECTED_EXCEPTION
                 && result.getException() != null;
 
         writer.write("<div class=\"tckResult" + result.getStatus().name() + "\">\n");
@@ -174,7 +180,7 @@ public class CoreHtmlReport extends AbstractCmisTestReport {
                 if (AbstractRunner.class.getName().equals(ste.getClassName())) {
                     break;
                 }
-                writer.write(ste.getClassName() + "." + ste.getMethodName() + "(" + getSourceCodeLink(ste, revision)
+                writer.write(escape(ste.getClassName()) + "." + escape(ste.getMethodName()) + "(" + getSourceCodeLink(ste, revision)
                         + ")<br/>\n");
             }
 
@@ -189,7 +195,7 @@ public class CoreHtmlReport extends AbstractCmisTestReport {
                 if (AbstractRunner.class.getName().equals(ste.getClassName())) {
                     break;
                 }
-                writer.write(ste.getClassName() + "." + ste.getMethodName() + "(" + getSourceCodeLink(ste, revision)
+                writer.write(escape(ste.getClassName()) + "." + escape(ste.getMethodName()) + "(" + getSourceCodeLink(ste, revision)
                         + ")<br/>\n");
             }
 
@@ -214,7 +220,7 @@ public class CoreHtmlReport extends AbstractCmisTestReport {
     protected String getSourceCodeLink(StackTraceElement ste, String revision) {
         StringBuilder result = new StringBuilder(1024);
 
-        if (!ste.getClassName().startsWith("org.apache.chemistry.opencmis.tck.")) {
+        if (!ste.getClassName().matches("org\\.apache\\.chemistry\\.opencmis\\.tck\\.[A-Za-z0-9_.$]+")) {
             result.append(escape(ste.getFileName()));
             if (ste.getLineNumber() > 0) {
                 result.append(':');
@@ -225,9 +231,9 @@ public class CoreHtmlReport extends AbstractCmisTestReport {
                     + "chemistry-opencmis-test/chemistry-opencmis-test-tck/src/main/java/");
             result.append(ste.getClassName().replaceAll("\\.", "/"));
             result.append(".java?view=markup");
-            if (revision != null) {
-                result.append("&revision=");
-                result.append(revision);
+            if (revision != null && revision.matches("[0-9]+")) {
+                result.append("&amp;revision=");
+                result.append(escape(revision));
             }
             if (ste.getLineNumber() > 0) {
                 result.append("#l");
@@ -252,28 +258,6 @@ public class CoreHtmlReport extends AbstractCmisTestReport {
             return "";
         }
 
-        StringBuilder sb = new StringBuilder(s.length() + 32);
-
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            switch (c) {
-            case '\"':
-                sb.append("&quot;");
-                break;
-            case '&':
-                sb.append("&amp;");
-                break;
-            case '<':
-                sb.append("&lt;");
-                break;
-            case '>':
-                sb.append("&gt;");
-                break;
-            default:
-                sb.append(c);
-            }
-        }
-
-        return sb.toString();
+        return StringEscapeUtils.escapeHtml4(s);
     }
 }
