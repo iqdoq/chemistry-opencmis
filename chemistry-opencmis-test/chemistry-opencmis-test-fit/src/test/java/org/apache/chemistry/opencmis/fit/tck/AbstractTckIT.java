@@ -51,7 +51,6 @@ import org.apache.chemistry.opencmis.tck.report.TextReport;
 import org.apache.chemistry.opencmis.tck.runner.AbstractRunner;
 import org.apache.tomcat.util.scan.StandardJarScanner;
 import org.junit.AfterClass;
-import org.junit.Assume;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -243,6 +242,7 @@ public abstract class AbstractTckIT extends AbstractRunner {
         }
 
         if (getBindingType() == BindingType.ATOMPUB) {
+            assumeTrue("Legacy AtomPub 1.0 tests are disabled.", getCmisVersion() != CmisVersion.CMIS_1_0);
             assumeTrue("Skipping AtomPub binding TCK tests.", getSystemPropertyBoolean(TEST_ATOMPUB));
         } else if (getBindingType() == BindingType.WEBSERVICES) {
             assumeTrue("Skipping Web Services binding TCK tests.", getSystemPropertyBoolean(TEST_WEBSERVICES));
@@ -267,8 +267,6 @@ public abstract class AbstractTckIT extends AbstractRunner {
     public void runTck() throws Exception {
         // set up TCK and run it
         setParameters(getSessionParameters());
-
-        Assume.assumeFalse(getBindingType().value().equals(BindingType.ATOMPUB.value()));
 
         loadDefaultTckGroups();
 
