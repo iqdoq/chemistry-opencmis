@@ -61,12 +61,13 @@ public class OkHttpHttpInvoker implements HttpInvoker {
 
     @Override
     public Response invokeGET(UrlBuilder url, BindingSession session) {
-        return invoke(url, "GET", null, null, null, session, null, null);
+        return invokeGET(url, session, null, null);
     }
 
     @Override
     public Response invokeGET(UrlBuilder url, BindingSession session, BigInteger offset, BigInteger length) {
-        return invoke(url, "GET", null, null, null, session, offset, length);
+        return RepositoryEndpoint.get(url, session,
+                target -> invoke(target, "GET", null, null, null, session, offset, length));
     }
 
     @Override
@@ -102,7 +103,7 @@ public class OkHttpHttpInvoker implements HttpInvoker {
                 try {
                     httpclient = (OkHttpClient) session.get(HTTP_CLIENT);
                     if (httpclient == null) {
-                        httpclient = createClientBuilder(session).build();
+                        httpclient = createClientBuilder(session).followRedirects(false).followSslRedirects(false).build();
                         session.put(HTTP_CLIENT, httpclient, true);
                     }
                 } finally {
@@ -111,7 +112,7 @@ public class OkHttpHttpInvoker implements HttpInvoker {
             }
 
             // set up the request
-            Request.Builder requestBuilder = new Request.Builder().url(url.toString());
+            Request.Builder requestBuilder = new Request.Builder().url(RepositoryEndpoint.checked(url.toString(), session));
 
             // prepare the request body
             RequestBody body = null;
