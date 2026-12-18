@@ -107,7 +107,7 @@
     </modules>
 
     <properties>
-        <global.version>1.2.4</global.version>
+        <global.version>1.2.5</global.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compile.source>17</maven.compile.source>
         <maven.compile.target>17</maven.compile.target>
