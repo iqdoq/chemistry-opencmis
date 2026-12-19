@@ -5,7 +5,16 @@ const header = /^([a-z]+)(?:\(([a-z0-9][a-z0-9._/-]*)\))?(!)?: (\S.*)$/;
 
 export function trailers(message) {
   const sections = message.trimEnd().split(/\r?\n[ \t]*\r?\n/);
-  return sections.length > 1 ? sections.at(-1).split(/\r?\n/) : [];
+  if (sections.length < 2) return [];
+  const last = sections.at(-1).split(/\r?\n/);
+  // A merge editor may separate the tool credits from the issue footer.
+  if (sections.length >= 3 && last.every(line => /^Assisted-by: \S/.test(line))) {
+    const previous = sections.at(-2).split(/\r?\n/);
+    if (previous.every(line => /^(?:(?:Refs|Fixes) #[1-9][0-9]*|BREAKING CHANGE: \S.*)$/.test(line))) {
+      return [...previous, ...last];
+    }
+  }
+  return last;
 }
 
 export function issues(message, keyword = 'Refs') {

@@ -10,6 +10,20 @@ test('supported types with and without scope', async () => {
   }
 });
 
+test('only a standalone tool credit block may follow an issue footer', async () => {
+  const credits = '\n\nAssisted-by: Codex\nAssisted-by: Claude Code';
+  const merge = 'docs(openspec): archive the 1.2.5 boundary changes (#16)\n\nRefs #12';
+  assert.deepEqual(await validate(merge + credits), ['12']);
+  const fix = 'fix(api)!: change output\n\nBREAKING CHANGE: migrate\nFixes #2\nRefs #2';
+  await validate((fix + credits).replaceAll('\n', '\r\n'), {candidate: true});
+  await assert.rejects(validate(fix.replace('Fixes #2', 'Fixes #3') + credits, {candidate: true}));
+  for (const invalid of ['docs: change' + credits, merge + credits + '\nbody',
+    merge + '\n\nAssisted-by: ', merge + '\n\nbody' + credits,
+    merge.replace('Refs', 'body\nRefs') + credits, merge + '\n\nCo-authored-by: Someone']) {
+    await assert.rejects(validate(invalid), invalid);
+  }
+});
+
 test('breaking changes require both markers', async () => {
   await validate('feat(api)!: remove a method\n\nBREAKING CHANGE: use the new method\nRefs #2');
   await assert.rejects(validate('feat!: remove a method\n\nRefs #2'));
