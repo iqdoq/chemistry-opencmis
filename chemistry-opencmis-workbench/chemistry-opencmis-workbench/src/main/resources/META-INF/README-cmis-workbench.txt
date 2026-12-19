@@ -69,7 +69,7 @@ cmis.workbench.version.maxItemsPerPage
 
 Others:
 
-cmis.workbench.acceptSelfSignedCertificates - disable SSL certificate check (true/false)
+Use the JVM trust store for private certificate authorities. Hostname checks are always enabled.
 
 cmis.workbench.configs - path to a repository configuration library properties file
 cmis.workbench.scripts - path to Groovy scripts library properties file

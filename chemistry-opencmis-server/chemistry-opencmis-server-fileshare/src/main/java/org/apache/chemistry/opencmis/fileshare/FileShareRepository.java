@@ -21,6 +21,8 @@ package org.apache.chemistry.opencmis.fileshare;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -179,7 +181,11 @@ public class FileShareRepository {
             throw new IllegalArgumentException("Invalid root folder!");
         }
 
-        root = new File(rootPath);
+        try {
+            root = Path.of(rootPath).toRealPath().toFile();
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Invalid repository root", e);
+        }
         if (!root.isDirectory()) {
             throw new IllegalArgumentException("Root is not a directory!");
         }
@@ -474,7 +480,7 @@ public class FileShareRepository {
         }
 
         // check the file
-        File newFile = new File(parent, name);
+        File newFile = checkedChild(parent, name);
         if (newFile.exists()) {
             throw new CmisNameConstraintViolationException("Document already exists!");
         }
@@ -601,7 +607,7 @@ public class FileShareRepository {
         addPropertyString(newProperties, typeId, null, PropertyIds.LAST_MODIFIED_BY, context.getUsername());
 
         // check the file
-        File newFile = new File(parent, name);
+        File newFile = checkedChild(parent, name);
         if (newFile.exists()) {
             throw new CmisNameConstraintViolationException("Document already exists.");
         }
@@ -680,7 +686,7 @@ public class FileShareRepository {
         }
 
         // create the folder
-        File newFolder = new File(parent, name);
+        File newFolder = checkedChild(parent, name);
         if (!newFolder.mkdir()) {
             throw new CmisStorageException("Could not create folder!");
         }
@@ -712,7 +718,7 @@ public class FileShareRepository {
         File parent = getFile(targetFolderId);
 
         // build new path
-        File newFile = new File(parent, file.getName());
+        File newFile = checkedChild(parent, file.getName());
         if (newFile.exists()) {
             throw new CmisStorageException("Object already exists!");
         }
@@ -728,7 +734,7 @@ public class FileShareRepository {
             if (newFile.isFile()) {
                 File propFile = getPropertiesFile(file);
                 if (propFile.exists()) {
-                    File newPropFile = new File(parent, propFile.getName());
+                    File newPropFile = checkedChild(parent, propFile.getName());
                     if (!propFile.renameTo(newPropFile)) {
                         LOG.error("Could not rename properties file: {}", propFile.getName());
                     }
@@ -841,6 +847,9 @@ public class FileShareRepository {
         boolean success = true;
 
         for (File file : folder.listFiles()) {
+            if (Files.isSymbolicLink(file.toPath())) {
+                throw new CmisInvalidArgumentException("Cannot recursively delete symbolic links");
+            }
             if (file.isDirectory()) {
                 if (!deleteFolder(file, continueOnFailure, ftd)) {
                     if (!continueOnFailure) {
@@ -923,7 +932,7 @@ public class FileShareRepository {
         if (isRename) {
             File parent = file.getParentFile();
             File propFile = getPropertiesFile(file);
-            newFile = new File(parent, newName);
+            newFile = checkedChild(parent, newName);
             if (!file.renameTo(newFile)) {
                 // if something went wrong, throw an exception
                 throw new CmisUpdateConflictException("Could not rename object!");
@@ -934,7 +943,7 @@ public class FileShareRepository {
                 // if it is a file, rename properties file too
                 if (newFile.isFile()) {
                     if (propFile.exists()) {
-                        File newPropFile = new File(parent, newName + SHADOW_EXT);
+                        File newPropFile = checkedChild(parent, newName + SHADOW_EXT);
                         if (!propFile.renameTo(newPropFile)) {
                             LOG.error("Could not rename properties file: {}", propFile.getName());
                         }
@@ -1190,6 +1199,9 @@ public class FileShareRepository {
         // get the children
         List<File> children = new ArrayList<File>();
         for (File child : folder.listFiles()) {
+            if (Files.isSymbolicLink(child.toPath())) {
+                continue;
+            }
             // skip hidden and shadow files
             if (child.isHidden() || child.getName().equals(SHADOW_FOLDER) || child.getPath().endsWith(SHADOW_EXT)) {
                 continue;
@@ -1369,6 +1381,9 @@ public class FileShareRepository {
 
         // iterate through children
         for (File child : folder.listFiles()) {
+            if (Files.isSymbolicLink(child.toPath())) {
+                continue;
+            }
             // skip hidden and shadow files
             if (child.isHidden() || child.getName().equals(SHADOW_FOLDER) || child.getPath().endsWith(SHADOW_EXT)) {
                 continue;
@@ -1476,8 +1491,7 @@ public class FileShareRepository {
         if (folderPath.length() == 1) {
             file = root;
         } else {
-            String path = folderPath.replace('/', File.separatorChar).substring(1);
-            file = new File(root, path);
+            file = resolveObject(root.toPath(), folderPath);
         }
 
         if (!file.exists()) {
@@ -2096,8 +2110,10 @@ public class FileShareRepository {
      * @return <code>true</code> if the name is valid, <code>false</code>
      *         otherwise
      */
-    private boolean isValidName(String name) {
-        if (name == null || name.length() == 0 || name.indexOf(File.separatorChar) != -1
+    private static boolean isValidName(String name) {
+        if (name == null || name.isEmpty() || ".".equals(name) || "..".equals(name)
+                || name.indexOf('\\') >= 0 || name.indexOf(':') >= 0 || name.indexOf('/') >= 0
+                || name.indexOf(File.separatorChar) != -1
                 || name.indexOf(File.pathSeparatorChar) != -1) {
             return false;
         }
@@ -2158,10 +2174,10 @@ public class FileShareRepository {
      */
     private File getPropertiesFile(File file) {
         if (file.isDirectory()) {
-            return new File(file, SHADOW_FOLDER);
+            return checkedChild(file, SHADOW_FOLDER);
         }
 
-        return new File(file.getAbsolutePath() + SHADOW_EXT);
+        return checkedChild(file.getParentFile(), file.getName() + SHADOW_EXT);
     }
 
     /**
@@ -2188,8 +2204,37 @@ public class FileShareRepository {
             return root;
         }
 
-        return new File(root, (new String(Base64.decode(id.getBytes("US-ASCII")), "UTF-8")).replace('/',
-                File.separatorChar));
+        return resolveObject(root.toPath(), new String(Base64.decode(id.getBytes("US-ASCII")), "UTF-8"));
+    }
+
+    static File resolveObject(Path root, String path) {
+        if (!path.startsWith("/") || path.startsWith("//")) {
+            throw new CmisInvalidArgumentException("Expected a repository path");
+        }
+        Path target = root;
+        for (String segment : path.substring(1).split("/")) {
+            if (!isValidName(segment)) {
+                throw new CmisInvalidArgumentException("Invalid path component");
+            }
+            target = target.resolve(segment);
+            if (!target.startsWith(root) || Files.isSymbolicLink(target)) {
+                throw new CmisInvalidArgumentException("Invalid repository path");
+            }
+        }
+        Path normalized = target.normalize();
+        if (!normalized.startsWith(root)) {
+            throw new CmisInvalidArgumentException("Invalid repository path");
+        }
+        return normalized.toFile();
+    }
+
+    private File checkedChild(File parent, String name) {
+        Path child = parent.toPath().resolve(name).normalize();
+        if (!child.startsWith(root.toPath()) || !parent.toPath().equals(child.getParent())
+                || Files.isSymbolicLink(child)) {
+            throw new CmisInvalidArgumentException("Invalid repository child");
+        }
+        return child.toFile();
     }
 
     /**

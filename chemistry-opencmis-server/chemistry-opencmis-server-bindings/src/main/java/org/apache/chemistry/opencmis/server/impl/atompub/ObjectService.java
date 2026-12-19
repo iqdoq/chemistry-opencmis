@@ -147,7 +147,7 @@ public class ObjectService {
 
             response.setStatus(HttpServletResponse.SC_CREATED);
             response.setContentType(Constants.MEDIATYPE_ENTRY);
-            response.setHeader("Location", compileUrl(baseUrl, RESOURCE_ENTRY, newObjectId));
+            response.setHeader("Location", resourceLocation(request, compileUrl(baseUrl, RESOURCE_ENTRY, newObjectId)));
 
             // write XML
             AtomEntry entry = new AtomEntry();
@@ -208,7 +208,7 @@ public class ObjectService {
 
             response.setStatus(HttpServletResponse.SC_CREATED);
             response.setContentType(Constants.MEDIATYPE_ENTRY);
-            response.setHeader("Location", compileUrl(baseUrl, RESOURCE_ENTRY, newObjectId));
+            response.setHeader("Location", resourceLocation(request, compileUrl(baseUrl, RESOURCE_ENTRY, newObjectId)));
 
             // write XML
             AtomEntry entry = new AtomEntry();
@@ -370,8 +370,8 @@ public class ObjectService {
                 // new version created -> CREATED
                 response.setStatus(HttpServletResponse.SC_CREATED);
             }
-            response.setHeader("Content-Location", contentLocation);
-            response.setHeader("Location", location);
+            response.setHeader("Content-Location", resourceLocation(request, contentLocation));
+            response.setHeader("Location", resourceLocation(request, location));
         }
     }
 
@@ -764,8 +764,8 @@ public class ObjectService {
 
             response.setStatus(HttpServletResponse.SC_CREATED);
             response.setContentType(Constants.MEDIATYPE_ENTRY);
-            response.setHeader("Content-Location", location);
-            response.setHeader("Location", location);
+            response.setHeader("Content-Location", resourceLocation(request, location));
+            response.setHeader("Location", resourceLocation(request, location));
 
             // write XML
             AtomEntry entry = new AtomEntry();

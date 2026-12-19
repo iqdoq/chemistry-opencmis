@@ -80,7 +80,7 @@ public class MultiFilingService {
 
             // set headers
             setStatus(request, response, HttpServletResponse.SC_CREATED);
-            response.setHeader("Location", compileObjectLocationUrl(request, repositoryId, newObjectId));
+            response.setHeader("Location", resourceLocation(request, compileObjectLocationUrl(request, repositoryId, newObjectId)));
 
             // return object
             TypeCache typeCache = new ServerTypeCacheImpl(repositoryId, service);
@@ -131,7 +131,7 @@ public class MultiFilingService {
 
             // set headers
             setStatus(request, response, HttpServletResponse.SC_CREATED);
-            response.setHeader("Location", compileObjectLocationUrl(request, repositoryId, newObjectId));
+            response.setHeader("Location", resourceLocation(request, compileObjectLocationUrl(request, repositoryId, newObjectId)));
 
             // return object
             TypeCache typeCache = new ServerTypeCacheImpl(repositoryId, service);

@@ -160,7 +160,7 @@ public class DiscoveryService {
             // response.setHeader("Content-Location", location.toString());
 
             // The Location header is not optional (CMIS specification 3.7.2.1).
-            response.setHeader("Location", location.toString());
+            response.setHeader("Location", resourceLocation(request, location.toString()));
 
             // write XML
             AtomFeed feed = new AtomFeed();

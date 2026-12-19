@@ -565,13 +565,9 @@ public class ThresholdOutputStream extends TempStoreOutputStream {
                 return 0;
             }
 
-            if ((pos + n) > bufSize) {
-                n = bufSize - pos;
-            }
-
-            pos += n;
-
-            return n;
+            int skipped = (int) Math.min(n, bufSize - pos);
+            pos += skipped;
+            return skipped;
         }
 
         @Override

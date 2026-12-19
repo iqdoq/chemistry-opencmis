@@ -55,12 +55,13 @@ public class DefaultHttpInvoker implements HttpInvoker {
 
     @Override
     public Response invokeGET(UrlBuilder url, BindingSession session) {
-        return invoke(url, "GET", null, null, null, session, null, null);
+        return invokeGET(url, session, null, null);
     }
 
     @Override
     public Response invokeGET(UrlBuilder url, BindingSession session, BigInteger offset, BigInteger length) {
-        return invoke(url, "GET", null, null, null, session, offset, length);
+        return RepositoryEndpoint.get(url, session,
+                target -> invoke(target, "GET", null, null, null, session, offset, length));
     }
 
     @Override
@@ -90,7 +91,8 @@ public class DefaultHttpInvoker implements HttpInvoker {
             }
 
             // connect
-            HttpURLConnection conn = (HttpURLConnection) (new URL(url.toString())).openConnection();
+            HttpURLConnection conn = (HttpURLConnection) (new URL(RepositoryEndpoint.checked(url.toString(), session))).openConnection();
+            conn.setInstanceFollowRedirects(false);
             conn.setRequestMethod(method);
             conn.setDoInput(true);
             conn.setDoOutput(writer != null);

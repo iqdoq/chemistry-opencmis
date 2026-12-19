@@ -24,7 +24,6 @@ import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 import org.apache.chemistry.opencmis.commons.enums.CmisVersion;
 import org.apache.chemistry.opencmis.commons.exceptions.CmisRuntimeException;
@@ -69,9 +68,6 @@ public class CmisWebServicesServlet extends CXFNonSpringServlet {
     private static final String CMIS10_PATH = "/WEB-INF/cmis10/";
     private static final String CMIS11_PATH = "/WEB-INF/cmis11/";
 
-    private static final Pattern BASE_PATTERN = Pattern.compile("<%cmisbase%>");
-    private static final Pattern CORE_PATTERN = Pattern.compile("<%cmiscore%>");
-    private static final Pattern MSG_PATTERN = Pattern.compile("<%cmismsg%>");
 
     private CmisVersion cmisVersion;
 
@@ -191,16 +187,20 @@ public class CmisWebServicesServlet extends CXFNonSpringServlet {
         response.setContentType("text/xml");
         response.setCharacterEncoding(IOUtils.UTF8);
 
-        String respDoc = doc;
-        respDoc = BASE_PATTERN.matcher(respDoc).replaceAll(baseUrl.toString());
-        respDoc = CORE_PATTERN.matcher(respDoc).replaceAll(
-                (new UrlBuilder(baseUrl)).addPath("cmis").addParameter("core").toString());
-        respDoc = MSG_PATTERN.matcher(respDoc).replaceAll(
-                (new UrlBuilder(baseUrl)).addPath("cmis").addParameter("msg").toString());
+        response.setHeader("X-Content-Type-Options", "nosniff");
+        String respDoc = renderXml(doc, baseUrl);
 
         PrintWriter pw = response.getWriter();
         pw.print(respDoc);
         pw.flush();
+    }
+
+    static String renderXml(String doc, UrlBuilder baseUrl) {
+        String core = new UrlBuilder(baseUrl).addPath("cmis").addParameter("core").toString();
+        String msg = new UrlBuilder(baseUrl).addPath("cmis").addParameter("msg").toString();
+        return doc.replace("<%cmisbase%>", StringEscapeUtils.escapeXml10(baseUrl.toString()))
+                .replace("<%cmiscore%>", StringEscapeUtils.escapeXml10(core))
+                .replace("<%cmismsg%>", StringEscapeUtils.escapeXml10(msg));
     }
 
     private void printPage(HttpServletRequest request, HttpServletResponse response, UrlBuilder baseUrl)

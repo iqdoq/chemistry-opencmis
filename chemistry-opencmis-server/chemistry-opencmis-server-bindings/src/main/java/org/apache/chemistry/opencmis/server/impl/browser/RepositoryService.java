@@ -336,7 +336,7 @@ public class RepositoryService {
 
             // set headers
             response.setStatus(HttpServletResponse.SC_CREATED);
-            response.setHeader("Location", compileTypeLocationUrl(request, repositoryId, typeOut.getId()));
+            response.setHeader("Location", resourceLocation(request, compileTypeLocationUrl(request, repositoryId, typeOut.getId())));
 
             writeJSON(jsonType, request, response);
         }

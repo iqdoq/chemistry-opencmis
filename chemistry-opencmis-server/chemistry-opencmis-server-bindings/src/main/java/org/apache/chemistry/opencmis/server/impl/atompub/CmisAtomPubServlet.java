@@ -74,7 +74,6 @@ import org.apache.chemistry.opencmis.commons.server.CmisService;
 import org.apache.chemistry.opencmis.server.impl.ServerVersion;
 import org.apache.chemistry.opencmis.server.shared.AbstractCmisHttpServlet;
 import org.apache.chemistry.opencmis.server.shared.Dispatcher;
-import org.apache.chemistry.opencmis.server.shared.ExceptionHelper;
 import org.apache.chemistry.opencmis.server.shared.HEADHttpServletRequestWrapper;
 import org.apache.chemistry.opencmis.server.shared.HttpUtils;
 import org.apache.chemistry.opencmis.server.shared.NoBodyHttpServletResponseWrapper;
@@ -408,12 +407,6 @@ public class CmisAtomPubServlet extends AbstractCmisHttpServlet {
         pw.print("<p><!--message-->");
         StringEscapeUtils.ESCAPE_HTML4.translate(message, pw);
         pw.print("<!--/message--></p>");
-
-        String st = ExceptionHelper.getStacktraceAsString(t);
-        if (st != null) {
-            pw.print("<hr noshade='noshade'/><!--stacktrace--><pre>\n<!--key-->stacktrace<!--/key><!--value-->" + st
-                    + "<!--/value-->\n</pre><!--/stacktrace--><hr noshade='noshade'/>");
-        }
 
         if (t instanceof CmisBaseException) {
             Map<String, String> additionalData = ((CmisBaseException) t).getAdditionalData();

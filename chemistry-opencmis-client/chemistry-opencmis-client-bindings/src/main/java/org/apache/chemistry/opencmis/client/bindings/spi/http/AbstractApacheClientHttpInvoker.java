@@ -79,12 +79,13 @@ public abstract class AbstractApacheClientHttpInvoker implements HttpInvoker {
 
     @Override
     public Response invokeGET(UrlBuilder url, BindingSession session) {
-        return invoke(url, "GET", null, null, null, session, null, null);
+        return invokeGET(url, session, null, null);
     }
 
     @Override
     public Response invokeGET(UrlBuilder url, BindingSession session, BigInteger offset, BigInteger length) {
-        return invoke(url, "GET", null, null, null, session, offset, length);
+        return RepositoryEndpoint.get(url, session,
+                target -> invoke(target, "GET", null, null, null, session, offset, length));
     }
 
     @Override
@@ -128,16 +129,17 @@ public abstract class AbstractApacheClientHttpInvoker implements HttpInvoker {
                 }
             }
 
+            String target = RepositoryEndpoint.checked(url.toString(), session);
             HttpRequestBase request = null;
 
             if ("GET".equals(method)) {
-                request = new HttpGet(url.toString());
+                request = new HttpGet(target);
             } else if ("POST".equals(method)) {
-                request = new HttpPost(url.toString());
+                request = new HttpPost(target);
             } else if ("PUT".equals(method)) {
-                request = new HttpPut(url.toString());
+                request = new HttpPut(target);
             } else if ("DELETE".equals(method)) {
-                request = new HttpDelete(url.toString());
+                request = new HttpDelete(target);
             } else {
                 throw new CmisRuntimeException("Invalid HTTP method!");
             }
@@ -268,6 +270,7 @@ public abstract class AbstractApacheClientHttpInvoker implements HttpInvoker {
             }
 
             // connect
+            org.apache.http.client.params.HttpClientParams.setRedirecting(request.getParams(), false);
             HttpResponse response = httpclient.execute(request);
             HttpEntity entity = response.getEntity();
 

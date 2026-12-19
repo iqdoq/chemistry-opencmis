@@ -19,7 +19,9 @@
 package org.apache.chemistry.opencmis.client.bindings.spi;
 
 import java.io.BufferedInputStream;
-import java.io.FileInputStream;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.security.KeyStore;
@@ -29,6 +31,9 @@ import java.util.Locale;
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.TrustManagerFactory;
+import javax.net.ssl.X509TrustManager;
 
 import org.apache.chemistry.opencmis.commons.SessionParameter;
 import org.apache.chemistry.opencmis.commons.exceptions.CmisRuntimeException;
@@ -69,6 +74,12 @@ public class ClientCertificateAuthenticationProvider extends StandardAuthenticat
     private static final Logger LOG = LoggerFactory.getLogger(ClientCertificateAuthenticationProvider.class);
 
     private SSLSocketFactory socketFactory;
+    private transient X509TrustManager trustManager;
+
+    @Override
+    public X509TrustManager getTrustManager() {
+        return trustManager;
+    }
 
     @Override
     public void setSession(BindingSession session) {
@@ -111,10 +122,22 @@ public class ClientCertificateAuthenticationProvider extends StandardAuthenticat
                 keyStore = KeyStore.getInstance("JKS");
             }
 
+            Path store = Path.of(keyFile);
+            if (!store.isAbsolute()) {
+                Path base = Path.of("").toRealPath();
+                store = base.resolve(store).normalize();
+                if (!store.startsWith(base) || !store.toRealPath().startsWith(base)) {
+                    throw new IllegalArgumentException("Key store outside the working directory");
+                }
+            }
+            if (!store.normalize().equals(store) || !Files.isRegularFile(store, LinkOption.NOFOLLOW_LINKS)) {
+                throw new IllegalArgumentException("Expected a regular key store");
+            }
+
             // read key store
             InputStream keyStream = null;
             try {
-                keyStream = new BufferedInputStream(new FileInputStream(keyFile));
+                keyStream = new BufferedInputStream(Files.newInputStream(store, LinkOption.NOFOLLOW_LINKS));
                 keyStore.load(keyStream, passphraseChars);
             } finally {
                 IOUtils.closeQuietly(keyStream);
@@ -139,10 +162,18 @@ public class ClientCertificateAuthenticationProvider extends StandardAuthenticat
             KeyManagerFactory keyManagerFactory = KeyManagerFactory.getInstance("SunX509");
             keyManagerFactory.init(keyStore, passphraseChars);
 
-            SSLContext context = SSLContext.getInstance("TLS");
-            context.init(keyManagerFactory.getKeyManagers(), null, null);
-
-            return context.getSocketFactory();
+            // OkHttp requires the same trust manager that initialized the socket factory.
+            TrustManagerFactory factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+            factory.init((KeyStore) null);
+            for (TrustManager manager : factory.getTrustManagers()) {
+                if (manager instanceof X509TrustManager) {
+                    SSLContext context = SSLContext.getInstance("TLS");
+                    context.init(keyManagerFactory.getKeyManagers(), new TrustManager[] { manager }, null);
+                    trustManager = (X509TrustManager) manager;
+                    return context.getSocketFactory();
+                }
+            }
+            throw new IllegalStateException("No default X509 trust manager available");
         } catch (FileNotFoundException fnfe) {
             throw new CmisRuntimeException("Key file '" + keyFile + "' not found!", fnfe);
         } catch (Exception e) {

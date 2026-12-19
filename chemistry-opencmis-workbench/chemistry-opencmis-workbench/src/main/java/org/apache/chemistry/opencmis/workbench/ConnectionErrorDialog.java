@@ -170,10 +170,7 @@ public class ConnectionErrorDialog extends JDialog {
             } else if (cause instanceof SSLException) {
                 return "The CMIS Workbench could not establish a SSL connection to the server."
                         + "<br>Check your network and proxy settings."
-                        + "<br><br>If you want to connect to a server with a self-signed certificate, "
-                        + "add the parameter <code>-Dcmis.workbench.acceptSelfSignedCertificates=true</code> "
-                        + "to the JAVA_OPTS in the CMIS Workbench start script and restart."
-                        + "<br><b>WARNING:</b> It disables <em>all</em> SSL certificate checks!" + getProxyConfig();
+                        + "<br>Configure a trusted certificate in the JVM trust store and verify the host name." + getProxyConfig();
             } else if (cause instanceof JSONParseException) {
                 return "The provided URL does not return a JSON response."
                         + "<br>Check your URL, the binding, and your proxy settings."
