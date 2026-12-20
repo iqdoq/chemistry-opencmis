@@ -51,6 +51,8 @@ import org.apache.chemistry.opencmis.commons.data.PropertyData;
 import org.apache.chemistry.opencmis.commons.data.PropertyId;
 import org.apache.chemistry.opencmis.commons.data.PropertyString;
 import org.apache.chemistry.opencmis.commons.data.RenditionData;
+import org.apache.chemistry.opencmis.commons.definitions.TypeDefinition;
+import org.apache.chemistry.opencmis.commons.enums.BaseTypeId;
 import org.apache.chemistry.opencmis.commons.enums.IncludeRelationships;
 import org.apache.chemistry.opencmis.commons.enums.UnfileObject;
 import org.apache.chemistry.opencmis.commons.enums.VersioningState;
@@ -89,6 +91,7 @@ public class ObjectServiceImpl extends AbstractAtomPubService implements ObjectS
             ContentStream contentStream, VersioningState versioningState, List<String> policies, Acl addAces,
             Acl removeAces, ExtensionsData extension) {
         checkCreateProperties(properties);
+        checkCreateType(repositoryId, properties, BaseTypeId.CMIS_DOCUMENT);
 
         // find the link
         String link = null;
@@ -146,6 +149,7 @@ public class ObjectServiceImpl extends AbstractAtomPubService implements ObjectS
     public String createFolder(String repositoryId, Properties properties, String folderId, List<String> policies,
             Acl addAces, Acl removeAces, ExtensionsData extension) {
         checkCreateProperties(properties);
+        checkCreateType(repositoryId, properties, BaseTypeId.CMIS_FOLDER);
 
         // find the link
         String link = loadLink(repositoryId, folderId, Constants.REL_DOWN, Constants.MEDIATYPE_CHILDREN);
@@ -181,6 +185,7 @@ public class ObjectServiceImpl extends AbstractAtomPubService implements ObjectS
     public String createPolicy(String repositoryId, Properties properties, String folderId, List<String> policies,
             Acl addAces, Acl removeAces, ExtensionsData extension) {
         checkCreateProperties(properties);
+        checkCreateType(repositoryId, properties, BaseTypeId.CMIS_POLICY);
 
         // find the link
         String link = null;
@@ -230,6 +235,7 @@ public class ObjectServiceImpl extends AbstractAtomPubService implements ObjectS
     public String createItem(String repositoryId, Properties properties, String folderId, List<String> policies,
             Acl addAces, Acl removeAces, ExtensionsData extension) {
         checkCreateProperties(properties);
+        checkCreateType(repositoryId, properties, BaseTypeId.CMIS_ITEM);
 
         // find the link
         String link = null;
@@ -786,6 +792,21 @@ public class ObjectServiceImpl extends AbstractAtomPubService implements ObjectS
 
         if (properties.getProperties().containsKey(PropertyIds.OBJECT_ID)) {
             throw new CmisInvalidArgumentException("Property " + PropertyIds.OBJECT_ID + " must not be set!");
+        }
+    }
+
+    // The shared AtomPub collection cannot tell which create operation the caller chose.
+    private void checkCreateType(String repositoryId, Properties properties, BaseTypeId expected) {
+        PropertyData<?> property = properties.getProperties().get(PropertyIds.OBJECT_TYPE_ID);
+        if (property == null || !(property.getFirstValue() instanceof String typeId) || typeId.isEmpty()) {
+            return;
+        }
+
+        // Use the binding service to share its repository-scoped type cache.
+        var repositoryService = new org.apache.chemistry.opencmis.client.bindings.impl.RepositoryServiceImpl(getSession());
+        TypeDefinition type = repositoryService.getTypeDefinition(repositoryId, typeId, null);
+        if (type != null && type.getBaseTypeId() != null && type.getBaseTypeId() != expected) {
+            throw new CmisInvalidArgumentException("Type " + typeId + " must have base type " + expected.value());
         }
     }
 
